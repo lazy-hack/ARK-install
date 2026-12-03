@@ -194,7 +194,7 @@ if [ "$choice" = "1" ]; then
     say "無料の AI の準備は、ARK の画面の「設定」→「会話する AI」で続けてください。"
   fi
 fi
-"$DEST/scripts/ark.sh" start
-say "インストールが終わりました。"
+"$DEST/scripts/ark.sh" start >/dev/null  # ARK is already running: this opens the screen
+say "インストールが終わりました。ブラウザで ARK の画面を開きました。"
 echo "  - ブラウザの ARK の画面で、名前などを選んでください"
 echo "  - 次からは、Launchpad（または Finder の「アプリケーション」）の「ARK」を開くだけです"
