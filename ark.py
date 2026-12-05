@@ -999,6 +999,10 @@ def _check_system() -> None:
         build = sys.getwindowsversion().build
         if build < 17763:
             raise Stop("Windows 10（バージョン 1809）以降が必要です。")
+        if os.environ.get("PROCESSOR_ARCHITECTURE", "").upper() == "ARM64" \
+                or os.environ.get("PROCESSOR_ARCHITEW6432", "").upper() == "ARM64":
+            # Some of ARK's libraries have no ready-made Windows ARM build yet (they would need a compiler).
+            raise Stop("ARM の Windows（Snapdragon など）には、まだ対応していません。Intel か AMD の PC で使ってください。")
     else:
         raise Stop("ARK は Mac と Windows 用です。")
 
