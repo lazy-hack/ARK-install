@@ -1007,6 +1007,22 @@ def _check_system() -> None:
         raise Stop("ARK は Mac と Windows 用です。")
 
 
+CPP_RUNTIME_URL = "https://aka.ms/vs/17/release/vc_redist.x64.exe"
+
+
+def cpp_runtime_missing() -> bool:
+    """Windows: the Visual C++ runtime (MSVCP140.dll) the voice needs is not on this PC (same as jarvis/system.py)."""
+    if not WINDOWS:
+        return False
+    import ctypes
+
+    try:
+        ctypes.WinDLL("msvcp140.dll")
+    except OSError:
+        return True
+    return False
+
+
 def _synced_folder(dest: Path) -> bool:
     """Documents, Desktop, iCloud Drive and OneDrive break .venv and send .env and the database to the cloud."""
     places = [HOME / "Documents", HOME / "Desktop", HOME / "Library" / "Mobile Documents"]
@@ -1037,8 +1053,10 @@ def install(assume_yes: bool) -> None:
     print("  - 販売元から届いたアクティベートコードを使います")
     print(f"  - 足りない道具があれば、この {PC} の中に入れます（{PC} のパスワードは聞きません）")
     print("  - 最後にブラウザで ARK の画面が開きます")
-    if WINDOWS or (MAC and os.uname().machine != "arm64"):
+    if MAC and os.uname().machine != "arm64":
         print(f"  - この {PC} では、声の聞き取りはまだ使えません。文字の会話は使えます")
+    if cpp_runtime_missing():
+        print("  - 声で話すには、あとで Microsoft の「Visual C++ 再頒布可能パッケージ」を入れます（文字の会話には要りません）")
     if not assume_yes and _ask("続けますか？ [y/N]").lower() not in ("y", "yes", "はい"):
         raise Stop("やめました。")
 
@@ -1099,6 +1117,9 @@ def install(assume_yes: bool) -> None:
     print("  - ブラウザの ARK の画面で、名前などを選んでください")
     if WINDOWS:
         print("  - 次からは、スタートメニューかデスクトップの「ARK」を開くだけです")
+        if cpp_runtime_missing():
+            print("  - 声で話すときは、先に Microsoft の「Visual C++ 再頒布可能パッケージ」を入れてください：")
+            print(f"    {CPP_RUNTIME_URL} を開いてインストール（Windows が許可を求めたら「はい」）")
     else:
         print("  - 次からは、Launchpad（または Finder の「アプリケーション」）の「ARK」を開くだけです")
 

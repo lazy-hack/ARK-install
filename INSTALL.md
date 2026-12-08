@@ -29,7 +29,7 @@ Windows（PowerShell）：
 [Environment]::OSVersion.Version; $env:PROCESSOR_ARCHITECTURE; if (Test-Path ~\ARK) { 'ARK: あり' } else { 'ARK: なし' }
 ```
 - Mac は macOS 13 以降、Windows は Windows 10（ビルド 17763 以降）か 11 でなければ、対応していないことを伝えて止まる。
-- Intel の Mac（`uname -m` が `arm64` 以外）と Windows では、「声の聞き取りはまだ使えないが、文字の会話は使える」と伝える。
+- Intel の Mac（`uname -m` が `arm64` 以外）では、「声の聞き取りはまだ使えないが、文字の会話は使える」と伝える。
 - `ARK` のフォルダがすでにあれば、下の「更新するとき」を提案する。
 
 ### 2. 利用者に1行を実行してもらう
@@ -61,7 +61,8 @@ Windows（PowerShell）：
 
 ### 3. 終わったら利用者に伝えること
 - ARK の画面で、名前・性格・作業フォルダを選ぶ。`1`（無料の AI）を選んだ人は、「会話する AI」に出る手順で Google のキーを1つ入れる。
-- 声（Apple シリコンの Mac だけ）：初めて使うときは、ブラウザがマイクの許可を求めるので「許可」する。最初の1回は聞き取りの準備（約1.6GB のダウンロード）で数分かかる。
+- 声（Apple シリコンの Mac と Windows）：初めて使うときは、ブラウザがマイクの許可を求めるので「許可」する。最初の1回は聞き取りの準備（Mac は約1.6GB、Windows は約0.5GB のダウンロード）で数分かかる。
+- Windows で、インストールの最後に「Visual C++ 再頒布可能パッケージ」を入れるよう出た人は、声を使う前に https://aka.ms/vs/17/release/vc_redist.x64.exe を開いてインストールしてもらう（Microsoft 公式。Windows が許可を求めるので「はい」。文字の会話には要らない）。
 - 次から起動するとき：Mac は Launchpad（または Finder の「アプリケーション」）の「ARK」、Windows はスタートメニューかデスクトップの「ARK」を開く。
 - 止めるとき：Claude Code に「ARK を止めて」と頼むか、管理コマンドの `stop`。
 - 困ったとき：Claude Code に「ARK の様子を見て」と頼む（管理コマンドの `status` と `logs`）。
@@ -87,6 +88,7 @@ Windows（PowerShell）：
 
 ## うまくいかないとき
 - Windows で「スクリプトの実行が無効になっている」と出た：`irm … | iex` はファイルを保存しないので実行ポリシーではふつう止まらない。まず貼った行と PowerShell の窓であることを確かめ、それでも出るときだけ、同じ窓で `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`（その窓だけ。管理者権限なし。窓を閉じると戻る）を実行してもらってから、1行をもう一度実行してもらう。`-Scope CurrentUser`・`LocalMachine` で PC 全体を変えない。グループ ポリシーで止められているときは、PC の管理者に相談するよう伝える。
+- Windows で声を使うと「Visual C++ 再頒布可能パッケージが要ります」または「文字起こしに失敗しました（FileNotFoundError）」と出た：聞き取りの部品が使う Microsoft のランタイムがない。https://aka.ms/vs/17/release/vc_redist.x64.exe を開いてインストールしてもらい（Microsoft 公式。Windows が許可を求めるので「はい」）、もう一度話しかけてもらう。Claude Code が自分で入れない。
 - `setup` が失敗した：表示されたメッセージを利用者に伝える。ネットワークの問題なら、少し待ってもう一度だけ試す。
 - `start` で「ポートを使っています」と出た：ARK のフォルダの `.env` の `PORT=` の数字だけを、空いている番号（例 8001）に変えて、もう一度 `start` する（`.env` のほかの行は変えない）。
 - 起動しない：管理コマンドの `logs` の最後の部分を利用者に見せ、何が起きたかを説明する。
